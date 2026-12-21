@@ -7941,8 +7941,9 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
             }
 
             case NM_CMD_DISPATCH_COMPUTE: {
+                std::fprintf(stderr, "[NM-DIAG-DISPATCH] enter ci=%u valid=%d ar0=%016llx ar1=%016llx ar2=%016llx ar3=%016llx ar4=%016llx pbytes=%u\n", static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0, static_cast<unsigned long long>(cmd.inline_args[0]), static_cast<unsigned long long>(cmd.inline_args[1]), static_cast<unsigned long long>(cmd.inline_args[2]), static_cast<unsigned long long>(cmd.inline_args[3]), static_cast<unsigned long long>(cmd.inline_args[4]), static_cast<unsigned>(cmd.payload_bytes));
                 if (!writer.compute_state().valid) {
-                    return NM_EMIT_ERR_INVALID_ARGUMENT;
+                    { std::fprintf(stderr, "[NM-DIAG-DISPATCH] INVALID line=%d ci=%u\n", __LINE__, static_cast<unsigned>(ci)); return NM_EMIT_ERR_INVALID_ARGUMENT; }
                 }
                 const uint32_t gx = static_cast<uint32_t>(cmd.inline_args[0] & 0xFFFFFFFFu);
                 const uint32_t gy = static_cast<uint32_t>(cmd.inline_args[0] >> 32);
@@ -7954,30 +7955,30 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                 const uint32_t lz = static_cast<uint32_t>(cmd.inline_args[3] & 0xFFFFFFFFu);
                 const uint32_t raw_llz = static_cast<uint32_t>((cmd.inline_args[3] >> 32) & 0xFFFFu);
                 if ((cmd.inline_args[3] >> 48) != 0ULL) {
-                    return NM_EMIT_ERR_INVALID_ARGUMENT;
+                    { std::fprintf(stderr, "[NM-DIAG-DISPATCH] INVALID line=%d ci=%u\n", __LINE__, static_cast<unsigned>(ci)); return NM_EMIT_ERR_INVALID_ARGUMENT; }
                 }
                 const uint64_t bindless_va = cmd.inline_args[4];
 
                 if (gx == 0 || gy == 0 || gz == 0 || lx == 0 || ly == 0 || lz == 0 ||
                     lx > 1024 || ly > 1024 || lz > 64) {
-                    return NM_EMIT_ERR_INVALID_ARGUMENT;
+                    { std::fprintf(stderr, "[NM-DIAG-DISPATCH] INVALID line=%d ci=%u\n", __LINE__, static_cast<unsigned>(ci)); return NM_EMIT_ERR_INVALID_ARGUMENT; }
                 }
                 const uint64_t local_invocations =
                     static_cast<uint64_t>(lx) * static_cast<uint64_t>(ly) * static_cast<uint64_t>(lz);
                 if (local_invocations > 1024u) {
-                    return NM_EMIT_ERR_INVALID_ARGUMENT;
+                    { std::fprintf(stderr, "[NM-DIAG-DISPATCH] INVALID line=%d ci=%u\n", __LINE__, static_cast<unsigned>(ci)); return NM_EMIT_ERR_INVALID_ARGUMENT; }
                 }
                 const uint32_t llx = raw_llx ? raw_llx : lx;
                 const uint32_t lly = raw_lly ? raw_lly : ly;
                 const uint32_t llz = raw_llz ? raw_llz : lz;
                 if (llx > lx || lly > ly || llz > lz) {
-                    return NM_EMIT_ERR_INVALID_ARGUMENT;
+                    { std::fprintf(stderr, "[NM-DIAG-DISPATCH] INVALID line=%d ci=%u\n", __LINE__, static_cast<unsigned>(ci)); return NM_EMIT_ERR_INVALID_ARGUMENT; }
                 }
                 const uint64_t gsx = static_cast<uint64_t>(gx - 1u) * static_cast<uint64_t>(lx) + static_cast<uint64_t>(llx);
                 const uint64_t gsy = static_cast<uint64_t>(gy - 1u) * static_cast<uint64_t>(ly) + static_cast<uint64_t>(lly);
                 const uint64_t gsz = static_cast<uint64_t>(gz - 1u) * static_cast<uint64_t>(lz) + static_cast<uint64_t>(llz);
                 if (gsx > UINT32_MAX || gsy > UINT32_MAX || gsz > UINT32_MAX) {
-                    return NM_EMIT_ERR_INVALID_ARGUMENT;
+                    { std::fprintf(stderr, "[NM-DIAG-DISPATCH] INVALID line=%d ci=%u\n", __LINE__, static_cast<unsigned>(ci)); return NM_EMIT_ERR_INVALID_ARGUMENT; }
                 }
                 if (bindless_va != 0 && (bindless_va & 0x3Fu) != 0) {
                     return NM_EMIT_ERR_INVALID_ALIGNMENT;
@@ -7991,11 +7992,11 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                     44u + (const_vec4s > 0 ? (4u + const_dwords) : 0u) + (cs_instrlen_wa ? 8u : 0u);
 
                 st = writer.ensure_budget(worst_case, n_bos + 1, n_relocs, NM_IB_SEG_CONTAINS_COMPUTE);
-                if (st != NM_EMIT_OK) return st;
+                if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                 st = attach_cmd_refs();
-                if (st != NM_EMIT_OK) return st;
+                if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                 st = writer.emit_disable_all_draw_states();
-                if (st != NM_EMIT_OK) return st;
+                if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
 
                 if (const_vec4s > 0) {
                     const auto ls0 = CP_LOAD_STATE6_0(
@@ -8024,7 +8025,7 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                                     cmd.payload_bytes);
                         st = writer.emit_pkt7(CP_LOAD_STATE6_FRAG, tls_load_pkt.data(), pkt_words);
                     }
-                    if (st != NM_EMIT_OK) return st;
+                    if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                 }
 
                 if (bindless_va != 0) {
@@ -8034,11 +8035,11 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                                .qword = bindless_va,
                            });
                     st = writer.emit_reg64(bl_desc, 0);
-                    if (st != NM_EMIT_OK) return st;
+                    if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
 
                     const auto upd = SP_UPDATE_CNTL(A7XX, .cs_bindless = 0xFFu);
                     st = writer.emit_reg32(upd);
-                    if (st != NM_EMIT_OK) return st;
+                    if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                     writer.set_compute_bindless(0u, bindless_va, find_token_for_va(ci, bindless_va));
                 }
 
@@ -8055,9 +8056,9 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                 if (cs_instrlen_wa) {
                     st = writer.emit_reg32(A6XX_SP_PS_INSTR_SIZE(
                         .sp_ps_instr_size = writer.compute_state().instrlen));
-                    if (st != NM_EMIT_OK) return st;
+                    if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                     st = writer.emit_pkt7(CP_EVENT_WRITE7, &dbg_label_w0, 1);
-                    if (st != NM_EMIT_OK) return st;
+                    if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                 }
 
                 {
@@ -8098,12 +8099,13 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                            (ly % 2u == 0u) ? 9u : 17u);
                     st = writer.sync_compute_threadsize(desired_t128, desired_tile_h,
                                                         desired_z_first ? 1 : 0);
-                    if (st != NM_EMIT_OK) return st;
+                    if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                 }
 
+                std::fprintf(stderr, "[NM-DIAG-DISPATCH] sync-ok thread128=%d h=%u zf=%d\n", writer.compute_state().thread128 ? 1 : 0, static_cast<unsigned>(writer.compute_state().wg_tile_height), writer.compute_state().wg_rast_z_first ? 1 : 0);
                 const uint32_t marker = pack_set_marker(RM6_COMPUTE);
                 st = writer.emit_pkt7(CP_SET_MARKER, &marker, 1);
-                if (st != NM_EMIT_OK) return st;
+                if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
 
                 // SP_CS_NDRANGE_0..6 (A7XX: 0xa9d4..0xa9da)
                 const auto nd0 = SP_CS_NDRANGE_0(
@@ -8123,7 +8125,7 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                     0,                          // GLOBALOFF_Z
                 };
                 st = writer.emit_pkt4(nd0.reg, ndrange, 7);
-                if (st != NM_EMIT_OK) return st;
+                if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
 
                 // SP_CS_NDRANGE_7 (A7XX: 0xa9df): last workgroup size for unaligned dispatchThreads.
                 const auto nd7 = SP_CS_NDRANGE_7(
@@ -8133,7 +8135,7 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                     .localsizez = llz - 1,
                 );
                 st = writer.emit_reg32(nd7);
-                if (st != NM_EMIT_OK) return st;
+                if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
 
                 const uint32_t my_cs_idx = batch_cs_dispatch_idx++;
                 if ((env_cs_dispatch_max >= 0 && static_cast<int32_t>(my_cs_idx) >= env_cs_dispatch_max) ||
@@ -8143,15 +8145,15 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                 uint32_t prof_cs_start = UINT32_MAX;
                 if (prof_is_armed() && t_prof.entries.size() < 512u) {
                     st = emit_prof_ts(writer, prof_cs_start);
-                    if (st != NM_EMIT_OK) return st;
+                    if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                 }
                 const uint32_t exec_cs[4] = {0, gx, gy, gz};
                 st = writer.emit_pkt7(CP_EXEC_CS, exec_cs, 4);
-                if (st != NM_EMIT_OK) return st;
+                if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                 if (prof_is_armed() && prof_cs_start != UINT32_MAX && t_prof.entries.size() < 512u) {
                     uint32_t prof_cs_end = UINT32_MAX;
                     st = emit_prof_ts(writer, prof_cs_end);
-                    if (st != NM_EMIT_OK) return st;
+                    if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                     const auto &cs_st = writer.compute_state();
                     NmPm4PassProfileEntry pe{};
                     pe.kind = 3u;
@@ -8175,7 +8177,7 @@ static NmEmitStatus emit_command_batch_opts(const uint8_t *batch_bytes, size_t b
                 }
                 if (cs_instrlen_wa) {
                     st = writer.emit_pkt7(CP_EVENT_WRITE7, &dbg_label_w0, 1);
-                    if (st != NM_EMIT_OK) return st;
+                    if (st != NM_EMIT_OK) { std::fprintf(stderr, "[NM-DIAG-DISPATCH] st=%d line=%d ci=%u valid=%d\n", static_cast<int>(st), __LINE__, static_cast<unsigned>(ci), writer.compute_state().valid ? 1 : 0); return st; }
                 }
                 break;
             }
