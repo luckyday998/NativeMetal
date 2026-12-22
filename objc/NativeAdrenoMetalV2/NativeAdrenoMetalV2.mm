@@ -15304,7 +15304,7 @@ static void nm_v2_buffer_register_child_view(NMV2Buffer *buf, uint64_t viewTok) 
 - (BOOL)isFramebufferOnly { return NO; }
 - (BOOL)isDrawable { return (_iosurface != nullptr); }
 - (BOOL)isShareable { return (_iosurface != nullptr); }
-- (BOOL)allowGPUOptimizedContents { return YES; }
+- (BOOL)allowGPUOptimizedContents { return _desc ? _desc.allowGPUOptimizedContents : YES; }
 - (BOOL)isCompressed { return NO; }
 - (BOOL)isSparse { return NO; }
 - (MTLTextureCompressionType)compressionType { return MTLTextureCompressionTypeLossless; }
