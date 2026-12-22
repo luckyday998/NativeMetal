@@ -10680,7 +10680,21 @@ bool widen_fp16_div_for_ftz(nir_shader *nir) {
                     return swiz_def(&b, wd, alu->src[idx], sc);
                 };
 
-                if (alu->op == nir_op_frcp) {
+                if (alu->op == nir_op_fdot2 || alu->op == nir_op_fdot3 || alu->op == nir_op_fdot4) {
+                    // Apple Silicon computes a half dot without overflowing an intermediate FP16
+                    // product (e.g. dot((1,256),(-65504,256)) = 32). Adreno's FP16 multiply turns
+                    // 256*256 into +inf before the add. Accumulate the dot in FP32 and round once.
+                    nir_def *s0 = widen_src(0u);
+                    nir_def *s1 = widen_src(1u);
+                    b.fp_math_ctrl = nir_op_valid_fp_math_ctrl(alu->op, alu->fp_math_ctrl);
+                    nir_def *r32 = nir_fdot(&b, s0, s1);
+                    b.fp_math_ctrl = nir_fp_fast_math;
+                    nir_def *r16 = nir_f2f16(&b, r32);
+                    nir_def_replace(&alu->def, r16);
+                    narrowed_f32_map[r16] = r32;
+                    blk_cache[r16] = r32;
+                    impl_progress = true;
+                } else if (alu->op == nir_op_frcp) {
                     nir_def *d32 = widen_src(0u);
                     b.fp_math_ctrl = nir_op_valid_fp_math_ctrl(nir_op_frcp, alu->fp_math_ctrl);
                     nir_def *inv32 = nir_frcp(&b, d32);
